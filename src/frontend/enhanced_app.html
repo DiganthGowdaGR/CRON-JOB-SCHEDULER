@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Cron Job Manager</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .task-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .task-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 3px solid transparent;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .task-card.selected {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .task-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .run-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .job-actions-enhanced {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .btn-run {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-run:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn-run:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .execution-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        
+        .execution-result.success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .execution-result.failed {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            position: relative;
+            border-radius: 8px;
+            margin: 0 5px;
+        }
+        
+        .step.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .system-health-display, .email-send-display {
+            margin-top: 20px;
+        }
+        
+        .system-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .metric-card.status-healthy {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .metric-card.status-warning {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+        
+        .metric-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+            width: 40px;
+            text-align: center;
+        }
+        
+        .metric-info {
+            flex: 1;
+        }
+        
+        .metric-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 2px 0;
+        }
+        
+        .metric-detail {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+        
+        .url-health-display {
+            margin-top: 20px;
+        }
+        
+        .url-metrics {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-row .metric-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .metric-row .metric-value {
+            font-family: 'Courier New', monospace;
+            color: #2d3748;
+        }
+        
+        .metric-row .metric-value.status-success {
+            color: #28a745;
+            font-weight: 700;
+        }
+        
+        .metric-row .metric-value.status-error {
+            color: #dc3545;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-heartbeat"></i> Enhanced Cron Job Manager</h1>
+                <div class="system-status">
+                    <div class="status-item">
+                        <span class="status-label">System:</span>
+                        <span id="system-status" class="status-value">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Scheduler:</span>
+                        <span id="scheduler-status" class="status-value">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="jobs">
+                <i class="fas fa-list"></i> Jobs
+            </button>
+            <button class="tab-btn" data-tab="create">
+                <i class="fas fa-plus"></i> Create Job
+            </button>
+            <button class="tab-btn" data-tab="history">
+                <i class="fas fa-history"></i> Execution History
+            </button>
+        </nav>
+
+        <!-- Jobs Tab -->
+        <div id="jobs-tab" class="tab-content active">
+            <div class="section-header">
+                <h2>Scheduled Jobs</h2>
+                <div class="filters">
+                    <select id="task-type-filter">
+                        <option value="">All Task Types</option>
+                        <option value="healthcheck">🏥 Healthcheck</option>
+                        <option value="email_send">📧 Email Send</option>
+                        <option value="run_script">🐍 Run Script</option>
+                        <option value="fetch_api">🌐 Fetch API</option>
+                        <option value="cleanup">🧹 Cleanup</option>
+                    </select>
+                    <select id="status-filter">
+                        <option value="">All Status</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <button id="refresh-jobs" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div id="jobs-container" class="jobs-grid">
+                <!-- Jobs will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Create Job Tab -->
+        <div id="create-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Create New Job</h2>
+            </div>
+            
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step-1">
+                    <i class="fas fa-tasks"></i><br>Select Task Type
+                </div>
+                <div class="step" id="step-2">
+                    <i class="fas fa-cog"></i><br>Configure Job
+                </div>
+                <div class="step" id="step-3">
+                    <i class="fas fa-clock"></i><br>Set Schedule
+                </div>
+                <div class="step" id="step-4">
+                    <i class="fas fa-check"></i><br>Review & Create
+                </div>
+            </div>
+            
+            <!-- Task Type Selection -->
+            <div id="task-selection" class="form-section">
+                <h3>Choose Task Type</h3>
+                <div class="task-selector">
+                    <div class="task-card" data-task="healthcheck">
+                        <i class="fas fa-heartbeat"></i>
+                        <h4>Health Check</h4>
+                        <p>Monitor website/API availability</p>
+                    </div>
+                    <div class="task-card" data-task="email_send">
+                        <i class="fas fa-envelope"></i>
+                        <h4>Email Send</h4>
+                        <p>Send scheduled notifications</p>
+                    </div>
+                    <div class="task-card" data-task="run_script">
+                        <i class="fas fa-code"></i>
+                        <h4>Run Script</h4>
+                        <p>Execute Python scripts</p>
+                    </div>
+                    <div class="task-card" data-task="fetch_api">
+                        <i class="fas fa-download"></i>
+                        <h4>Fetch API</h4>
+                        <p>Collect data from APIs</p>
+                    </div>
+                    <div class="task-card" data-task="cleanup">
+                        <i class="fas fa-broom"></i>
+                        <h4>Cleanup</h4>
+                        <p>Remove old files automatically</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Configuration Form -->
+            <form id="job-form" class="job-form" style="display: none;">
+                <div class="form-group">
+                    <label for="job-name">Job Name</label>
+                    <input type="text" id="job-name" required placeholder="Enter descriptive job name">
+                </div>
+
+                <div class="form-group">
+                    <label for="cron-expression">Schedule (CRON Expression)</label>
+                    <input type="text" id="cron-expression" required placeholder="*/5 * * * *">
+                    <small class="help-text">Format: minute hour day month day_of_week</small>
+                    <div class="cron-presets">
+                        <button type="button" onclick="setCron('*/5 * * * *')">Every 5 minutes</button>
+                        <button type="button" onclick="setCron('0 * * * *')">Every hour</button>
+                        <button type="button" onclick="setCron('0 9 * * *')">Daily at 9 AM</button>
+                        <button type="button" onclick="setCron('0 0 * * 0')">Weekly (Sunday)</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="is-active" checked>
+                        Active (start scheduling immediately)
+                    </label>
+                </div>
+
+                <!-- Dynamic configuration container -->
+                <div id="config-container">
+                    <!-- Task-specific fields will be added here -->
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="test-config" class="btn btn-secondary">
+                        <i class="fas fa-play"></i> Test Configuration
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Job
+                    </button>
+                    <button type="button" id="reset-form" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Execution History</h2>
+                <button id="refresh-history" class="btn btn-secondary">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            
+            <div id="history-container" class="history-list">
+                <!-- History will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Job Modal -->
+    <div id="job-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Job Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Job details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button id="run-job" class="btn btn-run">
+                    <i class="fas fa-play"></i> Run Now
+                </button>
+                <button id="edit-job" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <button id="delete-job" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                <button class="btn btn-secondary modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/enhanced_script.js"></script>
+</body>
+</html>

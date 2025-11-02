@@ -1,0 +1,11 @@
+{
+  "name": "Laptop System Health Monitor",
+  "task_type": "healthcheck",
+  "cron_expression": "*/3 * * * *",
+  "config": {
+    "url": "system://localhost",
+    "timeout": 10,
+    "verify_ssl": false
+  },
+  "is_active": true
+}

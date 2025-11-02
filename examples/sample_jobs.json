@@ -1,0 +1,71 @@
+{
+  "sample_jobs": [
+    {
+      "name": "Website Health Check",
+      "task_type": "healthcheck",
+      "cron_expression": "*/5 * * * *",
+      "config": {
+        "url": "https://httpbin.org/status/200",
+        "timeout": 30,
+        "verify_ssl": true
+      },
+      "is_active": true
+    },
+    {
+      "name": "Daily Report Email",
+      "task_type": "email_send",
+      "cron_expression": "0 9 * * *",
+      "config": {
+        "smtp_host": "smtp.gmail.com",
+        "smtp_port": 587,
+        "username": "your-email@gmail.com",
+        "password": "your-app-password",
+        "to": ["admin@example.com"],
+        "subject": "Daily System Report",
+        "body": "This is your daily system report.",
+        "is_html": false
+      },
+      "is_active": false
+    },
+    {
+      "name": "Backup Script",
+      "task_type": "run_script",
+      "cron_expression": "0 2 * * *",
+      "config": {
+        "script_path": "/path/to/backup.py",
+        "args": ["--full", "--compress"],
+        "working_dir": "/opt/backups",
+        "timeout": 3600
+      },
+      "is_active": false
+    },
+    {
+      "name": "Weather Data Fetch",
+      "task_type": "fetch_api",
+      "cron_expression": "0 */6 * * *",
+      "config": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "params": {
+          "q": "London",
+          "appid": "your-api-key"
+        },
+        "timeout": 30,
+        "verify_ssl": true
+      },
+      "is_active": false
+    },
+    {
+      "name": "Log Cleanup",
+      "task_type": "cleanup",
+      "cron_expression": "0 3 * * 0",
+      "config": {
+        "target_dir": "/var/log/myapp",
+        "days_old": 30,
+        "pattern": "*.log",
+        "recursive": true,
+        "dry_run": false
+      },
+      "is_active": false
+    }
+  ]
+}

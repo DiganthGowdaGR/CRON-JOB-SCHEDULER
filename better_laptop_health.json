@@ -1,0 +1,11 @@
+{
+  "name": "Enhanced Laptop Health Monitor",
+  "task_type": "healthcheck",
+  "cron_expression": "*/1 * * * *",
+  "config": {
+    "url": "http://localhost:8001/health",
+    "timeout": 30,
+    "verify_ssl": false
+  },
+  "is_active": true
+}

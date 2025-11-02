@@ -1,0 +1,11 @@
+{
+  "name": "External Service Health Monitor",
+  "task_type": "healthcheck",
+  "cron_expression": "*/2 * * * *",
+  "config": {
+    "url": "https://httpbin.org/status/200",
+    "timeout": 15,
+    "verify_ssl": true
+  },
+  "is_active": true
+}

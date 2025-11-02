@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Frontend Connection</title>
+</head>
+<body>
+    <h1>Testing Cron Job Manager API Connection</h1>
+    <div id="status">Loading...</div>
+    <div id="jobs">Loading jobs...</div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:8001';
+        
+        async function testConnection() {
+            try {
+                // Test health endpoint
+                const healthResponse = await fetch(`${API_BASE_URL}/health`);
+                const health = await healthResponse.json();
+                document.getElementById('status').innerHTML = `
+                    <h2>Health Status: ${health.status}</h2>
+                    <p>Database: ${health.database_connected ? 'Connected' : 'Disconnected'}</p>
+                    <p>Scheduler: ${health.scheduler_running ? 'Running' : 'Stopped'}</p>
+                `;
+                
+                // Test jobs endpoint
+                const jobsResponse = await fetch(`${API_BASE_URL}/jobs`);
+                const jobsData = await jobsResponse.json();
+                document.getElementById('jobs').innerHTML = `
+                    <h2>Jobs (${jobsData.total} total):</h2>
+                    <ul>
+                        ${jobsData.jobs.map(job => `
+                            <li><strong>${job.name}</strong> (${job.task_type}) - ${job.is_active ? 'Active' : 'Inactive'}</li>
+                        `).join('')}
+                    </ul>
+                `;
+                
+            } catch (error) {
+                document.getElementById('status').innerHTML = `<h2 style="color: red;">Error: ${error.message}</h2>`;
+                document.getElementById('jobs').innerHTML = `<p style="color: red;">Failed to load jobs: ${error.message}</p>`;
+            }
+        }
+        
+        // Test connection when page loads
+        testConnection();
+    </script>
+</body>
+</html>

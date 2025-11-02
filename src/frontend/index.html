@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cron Job Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-clock"></i> Cron Job Manager</h1>
+                <div class="system-status">
+                    <div class="status-item">
+                        <span class="status-label">System:</span>
+                        <span id="system-status" class="status-value">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Scheduler:</span>
+                        <span id="scheduler-status" class="status-value">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="jobs">
+                <i class="fas fa-list"></i> Jobs
+            </button>
+            <button class="tab-btn" data-tab="create">
+                <i class="fas fa-plus"></i> Create Job
+            </button>
+            <button class="tab-btn" data-tab="history">
+                <i class="fas fa-history"></i> Execution History
+            </button>
+        </nav>
+
+        <!-- Jobs Tab -->
+        <div id="jobs-tab" class="tab-content active">
+            <div class="section-header">
+                <h2>Scheduled Jobs</h2>
+                <div class="filters">
+                    <select id="task-type-filter">
+                        <option value="">All Task Types</option>
+                        <option value="healthcheck">Healthcheck</option>
+                        <option value="email_send">Email Send</option>
+                        <option value="run_script">Run Script</option>
+                        <option value="fetch_api">Fetch API</option>
+                        <option value="cleanup">Cleanup</option>
+                    </select>
+                    <select id="status-filter">
+                        <option value="">All Status</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <button id="refresh-jobs" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div id="jobs-container" class="jobs-grid">
+                <!-- Jobs will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Create Job Tab -->
+        <div id="create-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Create New Job</h2>
+            </div>
+            
+            <form id="job-form" class="job-form">
+                <div class="form-group">
+                    <label for="job-name">Job Name</label>
+                    <input type="text" id="job-name" required placeholder="Enter job name">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-type">Task Type</label>
+                    <select id="task-type" required>
+                        <option value="">Select task type</option>
+                        <option value="healthcheck">Healthcheck</option>
+                        <option value="email_send">Email Send</option>
+                        <option value="run_script">Run Script</option>
+                        <option value="fetch_api">Fetch API</option>
+                        <option value="cleanup">Cleanup</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cron-expression">CRON Expression</label>
+                    <input type="text" id="cron-expression" required placeholder="0 */5 * * *">
+                    <small class="help-text">Format: minute hour day month day_of_week</small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="is-active" checked>
+                        Active
+                    </label>
+                </div>
+
+                <!-- Dynamic configuration forms -->
+                <div id="config-container">
+                    <!-- Configuration fields will be dynamically added here -->
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Job
+                    </button>
+                    <button type="button" id="reset-form" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Execution History</h2>
+                <button id="refresh-history" class="btn btn-secondary">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            
+            <div id="history-container" class="history-list">
+                <!-- History will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for job details -->
+    <div id="job-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Job Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Job details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button id="edit-job" class="btn btn-primary">Edit</button>
+                <button id="delete-job" class="btn btn-danger">Delete</button>
+                <button class="btn btn-secondary modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
